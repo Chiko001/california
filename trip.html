@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Путешествие Юта → Калифорния 🌴</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+html{scroll-behavior:smooth;}
+*{box-sizing:border-box;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:#fafafa;
+  color:#222;
+  margin:0;
+  word-wrap:break-word;
+  overflow-x:hidden;
+}
+header{
+  background:#007aff;
+  color:white;
+  text-align:center;
+  padding:1rem 0.75rem;
+}
+header h1{
+  margin:0 0 .25rem;
+  font-size:1.3rem;
+}
+header p{
+  margin:0;
+  font-size:.9rem;
+}
+section{
+  padding:0.75rem 0.75rem;
+}
+h2{
+  color:#007aff;
+  margin:0.5rem 0 0.5rem;
+  font-size:1.1rem;
+}
+table{
+  border-collapse:collapse;
+  width:100%;
+  margin-top:.5rem;
+  font-size:.85rem;
+  table-layout:fixed;
+}
+table,th,td{border:1px solid #ddd;}
+th,td{
+  padding:.45rem;
+  text-align:left;
+  word-wrap:break-word;
+  overflow-wrap:break-word;
+}
+th{background:#f4f4f4;}
+a{color:#007aff;text-decoration:none;}
+#map{
+  height:260px;
+  margin-top:0.75rem;
+  border-radius:8px;
+  overflow:hidden;
+}
+footer{
+  text-align:center;
+  padding:1rem 0.75rem 1.5rem;
+  font-size:.8rem;
+  color:#777;
+}
+.daycard{
+  background:white;
+  border-radius:12px;
+  padding:0.75rem 0.75rem 0.9rem;
+  margin-bottom:0.75rem;
+  box-shadow:0 2px 6px rgba(0,0,0,0.06);
+}
+.safe{color:#007a00;font-weight:bold;}
+.warn{color:#b70000;font-weight:bold;}
+.backlink{
+  display:inline-block;
+  margin-top:.4rem;
+  color:#555;
+  font-size:.8rem;
+}
+ul{
+  margin:.4rem 0 0.6rem 1.1rem;
+  padding:0;
+}
+.tip{
+  background:#fff8d9;
+  border-left:4px solid #ffcc00;
+  padding:.5rem .75rem;
+  border-radius:6px;
+  margin-top:.6rem;
+  font-size:.85rem;
+}
+.badge{
+  display:inline-block;
+  padding:0.1rem 0.55rem;
+  border-radius:999px;
+  font-size:.75rem;
+  border:1px solid currentColor;
+  margin-left:.35rem;
+  vertical-align:middle;
+}
+.badge.safe{color:#007a00;}
+.badge.warn{color:#b70000;}
+.daydetails{
+  margin-bottom:0.4rem;
+}
+.daydetails>summary{
+  list-style:none;
+  cursor:pointer;
+  padding:0.55rem 0.55rem;
+  border-radius:8px;
+  background:#f4f7ff;
+  border:1px solid #dde5ff;
+  font-weight:600;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-size:.9rem;
+  flex-wrap:wrap;
+  gap:0.25rem 0.5rem;
+}
+.daydetails>summary::-webkit-details-marker{display:none;}
+.daydetails summary span.title{
+  display:inline-block;
+  flex:1 1 auto;
+  min-width:0;
+}
+.daydetails summary span.day-badges{
+  font-size:.75rem;
+  white-space:nowrap;
+  flex:0 0 auto;
+}
+@media(min-width:769px){
+  body{max-width:900px;margin:0 auto;}
+  header h1{font-size:1.5rem;}
+  header p{font-size:1rem;}
+  #map{height:320px;}
+  .daydetails>summary{
+    background:transparent;
+    border:none;
+    padding:0;
+    cursor:default;
+  }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>🚗 Семейное путешествие: Юта → Калифорния</h1>
+  <p>Lake Tahoe • San Francisco • Santa Cruz • Santa Barbara • Los Angeles • Palm Springs</p>
+</header>
+
+<section id="overview">
+  <h2>📅 Краткий маршрут на 9 дней</h2>
+
+  <p class="warn" style="margin-top:.4rem;font-size:.85rem;">
+    ⚠️ В Калифорнии часто случаются кражи из автомобилей.<br/>
+    Не оставляйте вещи в машине даже на несколько минут — берите всё с собой.<br/>
+    Паркуйтесь только в людных местах.
+  </p>
+
+  <table>
+    <tr><th>День</th><th>Место</th><th>Основное</th><th>Подробнее</th></tr>
+    <tr><td>1 (сб)</td><td>Lake Tahoe</td><td>Переезд, озеро</td><td><a href="#day1">Подробнее</a></td></tr>
+    <tr><td>2 (вс)</td><td>Tahoe → SF</td><td>Point Reyes</td><td><a href="#day2">Подробнее</a></td></tr>
+    <tr><td>3 (пн)</td><td>San Francisco</td><td>Golden Gate, Pier 39</td><td><a href="#day3">Подробнее</a></td></tr>
+    <tr><td>4 (вт)</td><td>Muir Woods</td><td>Секвойи</td><td><a href="#day4">Подробнее</a></td></tr>
+    <tr><td>5 (ср)</td><td>Santa Cruz</td><td>Пляж, Boardwalk</td><td><a href="#day5">Подробнее</a></td></tr>
+    <tr><td>6 (чт)</td><td>Big Sur → Santa Barbara</td><td>Живописная дорога</td><td><a href="#day6">Подробнее</a></td></tr>
+    <tr><td>7 (пт)</td><td>Los Angeles</td><td>Universal Studios</td><td><a href="#day7">Подробнее</a></td></tr>
+    <tr><td>8 (сб)</td><td>Los Angeles</td><td>Griffith Obs</td><td><a href="#day8">Подробнее</a></td></tr>
+    <tr><td>9 (вс)</td><td>Palm Springs</td><td>Tramway</td><td><a href="#day9">Подробнее</a></td></tr>
+  </table>
+  <div id="map"></div>
+</section>
+
+<section class="daycard">
+  <h2>🎒 Что взять с собой</h2>
+  <ul>
+    <li>Лёгкие слои одежды + тёплая кофта для океана и гор.</li>
+    <li>Удобная обувь для троп (Muir Woods, Big Sur, Griffith).</li>
+    <li>Powerbank, кабели, держатель для телефона в машине.</li>
+    <li>Солнцезащитный крем, кепки, очки — особенно Palm Springs и LA.</li>
+    <li>Небольшой рюкзак, чтобы всегда забирать вещи из машины.</li>
+    <li>Скачанные офлайн‑карты (Google Maps) и брони отелей/билетов.</li>
+  </ul>
+</section>
+
+<section class="daycard">
+  <h2>🔐 Советы по безопасности</h2>
+  <ul>
+    <li>Не оставляйте вещи в машине даже на 1–2 минуты.</li>
+    <li>Паркуйтесь в людных местах, избегайте изолированных парковок.</li>
+    <li>В Сан‑Франциско лучше передвигаться Uber/трамваем.</li>
+    <li>У смотровых площадок Golden Gate часто случаются кражи.</li>
+    <li>На пляжах и тропах берите рюкзак с собой.</li>
+  </ul>
+</section>
+
+<!-- День 1 -->
+<section id="day1">
+<details class="daydetails">
+  <summary>
+    <span class="title">День 1 (сб) — Lake Tahoe</span>
+    <span class="day-badges"><span class="badge safe">Безопасно</span></span>
+  </summary>
+  <div class="daycard">
+    <h2>День 1 (сб) — Lake Tahoe</h2>
+    <p><b>Маршрут:</b> Юта → South Lake Tahoe (~850 км, 9 ч).</p>
+    <ul>
+      <li>07:00 — Выезд, перекус.</li>
+      <li>12:00 — Обед в Рино (Peg’s Glorified Ham n Eggs).</li>
+      <li>17:00 — Прибытие в Lake Tahoe, заселение в <b>Coachman Hotel</b>.</li>
+      <li>18:30 — Прогулка по El Dorado Beach, ужин в Base Camp Pizza Co.</li>
+      <li>20:30 — Закат у озера.</li>
+    </ul>
+    <p>🏨 <b>Coachman Hotel</b> — удобно, завтрак, <span class="safe">безопасно</span>.</p>
+    <a href="#overview" class="backlink">↑ Назад</a>
+  </div>
+</details>
+</section>
+
+<!-- День 2 -->
+<section id="day2">
+<details class="daydetails">
+  <summary>
+    <span class="title">День 2 (вс) — Tahoe → Point Reyes → San Francisco</span>
+    <span class="day-badges"><span class="badge warn">Повышенный риск</span></span>
+  </summary>
+  <div class="daycard">
+    <h2>День 2 (вс) — Tahoe → Point Reyes → San Francisco</h2>
+    <p><b>Маршрут:</b> Lake Tahoe → Point Reyes → Cypress Tree Tunnel → San Francisco (~360 км).</p>
+    <ul>
+      <li>07:30 — Выезд из Tahoe, кофе с собой.</li>
+      <li>10:30 — Cypress Tree Tunnel (15 мин фото).</li>
+      <li>12:00 — Обед в Cowgirl Creamery (сырная лавка, сэндвичи).</li>
+      <li>14:00 — Пляж Point Reyes / фото на маяк.</li>
+      <li>15:30 — Переезд через Golden Gate Bridge, въезд в SF.</li>
+      <li>16:00 — Check‑in в <b>Argonaut Hotel</b> (Fisherman’s Wharf).</li>
+      <li>17:00 — Прогулка по Pier 39, морские львы, ужин в Fog Harbor Fish House.</li>
+    </ul>
+    <p class="warn">⚠️ На парковках Point Reyes и Cypress Tree Tunnel часто бьют стёкла. Лучше приезжать без вещей или брать всё с собой.</p>
+    <p>🏨 <b>Argonaut Hotel</b> — рядом пляж, рестораны; ⚠️ избегай района Tenderloin.</p>
+    <a href="#overview" class="backlink">↑ Назад</a>
+  </div>
+</details>
+</section>
+
+<!-- День 3 -->
+<section id="day3">
+<details class="daydetails">
+  <summary>
+    <span class="title">День 3 (пн) — San Francisco основные достопримечательности</span>
+    <span class="day-badges"><span class="badge warn">Повышенный риск</span></span>
+  </summary>
+  <div class="daycard">
+    <h2>День 3 (пн) — San Francisco основные достопримечательности</h2>
+    <ul>
+      <li>08:00 — Завтрак в Blue Bottle Coffee (Pier 3).</li>
+      <li>09:30 — <b>Golden Gate Bridge</b> — переход или смотровая Battery Spencer.</li>
+      <li>11:00 — <b>Palace of Fine Arts</b> — 15 мин фото.</li>
+      <li>12:00 — <b>Painted Ladies</b> / Alamo Square, пикник.</li>
+      <li>13:30 — Обед в <b>Tartine Bakery</b> или <b>Mission Dolores Park</b>.</li>
+      <li>15:00 — <b>Coit Tower</b> / North Beach.</li>
+      <li>17:00 — <b>Chinatown</b>, магазины, чайная Red Blossom Tea.</li>
+      <li>19:00 — Ужин в The House или R&G Lounge (китайская кухня).</li>
+    </ul>
+    <p>💡 Парковку лучше оставить в отеле и передвигаться на Uber или трамвае.</p>
+    <p class="warn">⚠️ В Сан‑Франциско не оставляйте ничего в машине — даже пустые сумки.</p>
+    <a href="#overview" class="backlink">↑ Назад</a>
+  </div>
+</details>
+</section>
+
+<!-- День 4 -->
+<section id="day4">
+<details class="daydetails">
+  <summary>
+    <span class="title">День 4 (вт) — Muir Woods и возврат в город</span>
+    <span class="day-badges"><span class="badge warn">Повышенный риск</span></span>
+  </summary>
+  <div class="daycard">
+    <h2>День 4 (вт) — Muir Woods и возврат в город</h2>
+    <p><b>Маршрут:</b> San Francisco → Muir Woods → Sausalito → SF.</p>
+    <ul>
+      <li>07:30 — Выезд из SF раньше (бронирование входа в Muir Woods обязательно).</li>
+      <li>08:30 — Прогулка по секвойям (1.5–2 ч по тропе Main Trail).</li>
+      <li>11:00 — Переезд в Sausalito (кофе в Cibo Cafè, фото у залива).</li>
+      <li>13:00 — Обед в Fish Restaurant (на пристани).</li>
+      <li>15:00 — Возвращение в SF через Golden Gate Bridge.</li>
+      <li>16:00 — Отдых в отеле / шопинг в Westfield Centre.</li>
+      <li>19:00 — Ужин в Scoma’s (на пирсе).</li>
+    </ul>
+    <p>🅿️ Лучше арендовать машину на 1 день через Turo или Enterprise — дорога живописная.</p>
+    <p class="warn">⚠️ Парковки у Battery Spencer и Vista Point — частые места краж. Берите вещи с собой.</p>
+    <a href="#overview" class="backlink">↑ Назад</a>
+  </div>
+</details>
+</section>
+
+<!-- День 5 -->
+<section id="day5">
+<details class="daydetails">
+  <summary>
+    <span class="title">День 5 (ср) — Santa Cruz и Capitola</span>
+    <span class="day-badges"><span class="badge warn">Повышенный риск</span></span>
+  </summary>
+  <div class="daycard">
+    <h2>День 5 (ср) — Santa Cruz и Capitola</h2>
+    <p>San Francisco → Santa Cruz (~120 км, 2 ч).</p>
+    <ul>
+      <li>08:00 — Выезд, кофе в Tartine Bakery.</li>
+      <li>10:30 — Capitola Village, пляж и фото.</li>
+      <li>12:30 — Обед в Zelda’s on the Beach.</li>
+      <li>14:00 — Заселение в Monarch Cove Inn.</li>
+      <li>17:00 — Santa Cruz Boardwalk, колесо обозрения.</li>
+      <li>20:00 — Ужин в The Crow’s Nest.</li>
+    </ul>
+    <p class="warn">⚠️ На пляжных парковках Santa Cruz и Capitola не оставляйте вещи в машине.</p>
+    <a href="#overview" class="backlink">↑ Назад</a>
+  </div>
+</details>
+</section>
+
+<!-- День 6 -->
+<section id="day6">
+<details class="daydetails">
+  <summary>
+    <span class="title">День 6 (чт) — Big Sur → Santa Barbara</span>
+    <span class="day-badges"><span class="badge warn">Повышенный риск</span></span>
+  </summary>
+  <div class="daycard">
+    <h2>День 6 (чт) — Big Sur → Santa Barbara</h2>
+    <ul>
+      <li>08:00 — Выезд из Santa Cruz.</li>
+      <li>09:00 — Monterey (Cannery Row, русалка на скале).</li>
+      <li>10:00 — Bixby Bridge — фото.</li>
+      <li>11:00 — Pfeiffer Beach — фиолетовый песок.</li>
+      <li>12:30 — Обед в Big Sur Bakery.</li>
+      <li>14:00 — McWay Falls (короткий трейл).</li>
+      <li>15:30 — Ragged Point Vista (вид на океан).</li>
+      <li>17:00 — Прибытие в Santa Barbara, Harbor View Inn.</li>
+      <li>19:00 — Ужин в The Lark, прогулка по State Street.</li>
+    </ul>
+    <p class="warn">⚠️ На парковках у троп Big Sur лучше не оставлять вещи в машине.</p>
+    <a href="#overview" class="backlink">↑ Назад</a>
+  </div>
+</details>
+</section>
+
+<!-- День 7 -->
+<section id="day7">
+<details class="daydetails">
+  <summary>
+    <span class="title">День 7 (пт) — Universal Studios Hollywood</span>
+    <span class="day-badges"><span class="badge warn">Повышенный риск</span></span>
+  </summary>
+  <div class="daycard">
+    <h2>День 7 (пт) — Universal Studios Hollywood</h2>
+    <p>Santa Barbara → Burbank (~160 км, 2 ч).</p>
+    <ul>
+      <li>08:00 — Выезд из Santa Barbara.</li>
+      <li>10:30 — Check‑in в Hotel Amarano Burbank.</li>
+      <li>11:00–17:00 — Universal Studios Hollywood (Studio Tour, Harry Potter, Jurassic World).</li>
+      <li>17:30 — Ужин в CityWalk (Karl Strauss, Blaze Pizza).</li>
+      <li>20:00 — Отдых в отеле.</li>
+    </ul>
+    <p class="warn">⚠️ В Hollywood и вокруг студий держите вещи при себе, не оставляйте ничего в машине.</p>
+    <a href="#overview" class="backlink">↑ Назад</a>
+  </div>
+</details>
+</section>
+
+<!-- День 8 -->
+<section id="day8">
+<details class="daydetails">
+  <summary>
+    <span class="title">День 8 (сб) — Los Angeles спокойный день</span>
+    <span class="day-badges"><span class="badge warn">Повышенный риск</span></span>
+  </summary>
+  <div class="daycard">
+    <h2>День 8 (сб) — Los Angeles спокойный день</h2>
+    <ul>
+      <li>09:00 — Поздний завтрак, check‑out.</li>
+      <li>10:00 — Griffith Observatory, вид на город.</li>
+      <li>12:30 — Обед в Yamashiro Hollywood.</li>
+      <li>15:00 — Santa Monica Pier, Third Street Promenade.</li>
+      <li>18:30 — Закат, ужин в Ivy on the Shore.</li>
+    </ul>
+    <p class="warn">⚠️ У Griffith Observatory и в районе Hollywood часто вскрывают машины — берите всё с собой.</p>
+    <a href="#overview" class="backlink">↑ Назад</a>
+  </div>
+</details>
+</section>
+
+<!-- День 9 -->
+<section id="day9">
+<details class="daydetails">
+  <summary>
+    <span class="title">День 9 (вс) — Palm Springs → Юта</span>
+    <span class="day-badges"><span class="badge safe">Спокойный день</span></span>
+  </summary>
+  <div class="daycard">
+    <h2>День 9 (вс) — Palm Springs → Юта</h2>
+    <ul>
+      <li>08:00 — Выезд из LA.</li>
+      <li>10:00 — Palm Springs центр.</li>
+      <li>11:00 — Aerial Tramway (канатная дорога).</li>
+      <li>13:00 — Обед в Trio Restaurant.</li>
+      <li>15:00 — Renaissance Hotel или дорога домой.</li>
+    </ul>
+    <a href="#overview" class="backlink">↑ Назад</a>
+  </div>
+</details>
+</section>
+
+<footer>🇺🇸 Семейный гид по Калифорнии · 9 дней · июнь 2026 · OpenStreetMap</footer>
+
+<script>
+// одна главная карта маршрута
+const map = L.map('map',{
+  zoomControl:false,
+  dragging:false,
+  scrollWheelZoom:false,
+  doubleClickZoom:false,
+  boxZoom:false,
+  keyboard:false,
+  tap:false,
+  touchZoom:false
+}).setView([37.5, -120.5], 6);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 18,
+  attribution: '© OpenStreetMap'
+}).addTo(map);
+
+const mainPoints = [
+  { name:"Utah (старт)",coords:[39.3,-111.7]},
+  { name:"Lake Tahoe",coords:[38.93,-119.98]},
+  { name:"San Francisco",coords:[37.77,-122.43]},
+  { name:"Santa Cruz",coords:[36.97,-122.02]},
+  { name:"Santa Barbara",coords:[34.42,-119.70]},
+  { name:"Los Angeles / Burbank",coords:[34.16,-118.33]},
+  { name:"Palm Springs",coords:[33.83,-116.54]},
+  { name:"Utah (возврат)",coords:[39.3,-111.7]}
+];
+
+const mainLatlngs = mainPoints.map(p=>p.coords);
+mainPoints.forEach((p,i)=>L.marker(p.coords).addTo(map).bindPopup(`<b>${i+1}. ${p.name}</b>`));
+const mainLine = L.polyline(mainLatlngs,{color:'#007aff',weight:4,opacity:0.85}).addTo(map);
+map.fitBounds(mainLine.getBounds(),{padding:[10,10]});
+
+// аккордеоны: свернуть только на мобильных
+function setupDetailsByViewport(){
+  const isMobile = window.innerWidth <= 768;
+  document.querySelectorAll('.daydetails').forEach(d=>{
+    if(isMobile){
+      d.removeAttribute('open');
+    }else{
+      d.setAttribute('open','open');
+    }
+  });
+}
+setupDetailsByViewport();
+window.addEventListener('resize',setupDetailsByViewport);
+</script>
+</body>
+</html>
